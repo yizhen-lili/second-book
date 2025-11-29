@@ -1,0 +1,50 @@
+{% extends "personal_index.html" %}
+{% block content %}
+<!-- 書籍區 -->
+<div class="container">
+  <h3 class="mb-4 text-center">📚 我的上架書籍</h3>
+
+  {% if book %}
+    <div class="row g-4">
+      {% for b in book %}
+        <div class="col-sm-6 col-md-4 col-lg-3">
+          <div class="card book-card h-100 shadow-sm">
+            <img src="{{ url_for('static', filename=b.picture) }}" class="card-img-top" alt="{{ b.name }}">
+            
+            <div class="card-body d-flex flex-column">
+              <h5 class="card-title text-truncate" title="{{ b.name }}">{{ b.name }}</h5>
+              <p class="book-price text-primary fw-bold">{{ b.price }} 元</p>
+
+              {% if b.tags %}
+                <div class="book-tags mb-2">
+                  {% for tag in b.tags %}
+                    <span class="badge bg-secondary">{{ tag.tag }}</span>
+                  {% endfor %}
+                </div>
+              {% endif %}
+
+              <p class="text-muted small text-truncate">{{ b.descript or '' }}</p>
+
+              <!-- ✅ 修改與刪除按鈕 -->
+              <div class="mt-auto d-flex justify-content-between">
+                <a href="{{ url_for('personal.revise_book', book_id=b.id) }}" 
+                   class="btn btn-sm btn-outline-primary">
+                   ✏️ 修改
+                </a>
+
+                <a href="{{ url_for('personal.delete_book', book_id=b.id) }}" 
+                   class="btn btn-sm btn-outline-danger"
+                   onclick="return confirm('確定要刪除《{{ b.name }}》嗎？')">
+                   🗑️ 刪除
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty-text text-center text-muted">目前還沒有上架任何書籍 📖</p>
+  {% endif %}
+</div>
+{% endblock %}

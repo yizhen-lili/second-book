@@ -1,0 +1,53 @@
+{% extends "personal_index.html" %}
+
+{% block content %}
+<div class="container">
+  <h3 class="mb-4 text-center">💬 我的書籍評論</h3>
+
+  {% if reviews %}
+    <!-- 平均評分 -->
+    <div class="text-center mb-4">
+      <h5>平均評價：
+        <span class="text-warning fs-4">
+          {% for i in range(1, 6) %}
+            {% if i <= avg_star|round(0, 'floor') %}
+              ★
+            {% else %}
+              ☆
+            {% endif %}
+          {% endfor %}
+        </span>
+        <span class="text-muted">({{ "%.1f"|format(avg_star) }} / 5)</span>
+      </h5>
+    </div>
+
+    <!-- 評論清單 -->
+    <div class="list-group shadow-sm">
+      {% for r in reviews %}
+        <div class="list-group-item list-group-item-action mb-3 rounded-3 border-0 shadow-sm p-4">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div>
+              <strong class="text-primary">{{ r.book.name }}</strong>
+              <small class="text-muted ms-2">由 {{ r.client.username if r.client else '匿名用戶' }}</small>
+            </div>
+            <div class="text-warning">
+              {% for i in range(1, 6) %}
+                {% if i <= r.star %}
+                  ★
+                {% else %}
+                  ☆
+                {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+          <p class="mb-2 text-dark">{{ r.review or '（沒有留下評論文字）' }}</p>
+          <small class="text-muted">{{ r.time.strftime('%Y-%m-%d %H:%M') }}</small>
+        </div>
+      {% endfor %}
+    </div>
+
+  {% else %}
+    <p class="empty-text text-center text-muted">目前還沒有任何書籍評論 😴</p>
+  {% endif %}
+</div>
+{% endblock %}

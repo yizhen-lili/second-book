@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>Second Book 系統</title>
+    <style>
+        body {
+            font-family: "Microsoft JhengHei", sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1 {
+            text-align: center;
+            margin-top: 20px;
+            color: #333;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 600px;
+            margin: 20px auto;
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        img.profile {
+            display: block;
+            margin: 0 auto 20px auto;
+            width: 150px;
+            border-radius: 50%;
+            border: 3px solid #ccc;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        label {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        input[type="text"], input[type="password"], textarea, select {
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        .submit-btn {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .submit-btn:hover {
+            background-color: #45a049;
+        }
+
+        .messages p {
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+        }
+
+        .danger { background-color: #f8d7da; color: #721c24; }
+        .success { background-color: #d4edda; color: #155724; }
+        .info { background-color: #cce5ff; color: #004085; }
+
+        .head-selection {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 5px;
+        }
+
+        .head-selection label {
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .head-selection img {
+            width: 80px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            transition: 0.3s;
+        }
+
+        .head-selection input[type="radio"]:checked + img {
+            border-color: #4CAF50;
+        }
+
+        .links {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .links a {
+            text-decoration: none;
+            color: #007BFF;
+            margin: 0 5px;
+        }
+
+        .links a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <h1>📚 Second Book 系統</h1>
+
+    <div class="container">
+        <img class="profile" src="{{ picture }}" alt="head">
+
+        <div class="messages">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <p class="{% if category == 'danger' %}danger{% elif category == 'success' %}success{% else %}info{% endif %}">
+                        {{ message }}
+                    </p>
+                {% endfor %}
+            {% endif %}
+            {% endwith %}
+        </div>
+
+        {% if form_type == "login" %}
+            <h2>登入</h2>
+            <form method="POST">
+                {{ form.hidden_tag() }}
+                {{ form.email.label }} {{ form.email() }}
+                {{ form.password.label }} {{ form.password() }}
+                {{ form.submit(class_="submit-btn") }}
+            </form>
+            <div class="links">
+                <a href="{{ url_for('auth.register1') }}">沒有帳號？註冊</a> |
+                <a href="{{ url_for('auth.forgot_password') }}">忘記密碼？</a>
+            </div>
+
+
+        {% elif form_type == "register1" %}
+           <h2>註冊（步驟一）</h2>
+            <form method="POST">
+                {{ form.hidden_tag() }}
+                {{ form.username.label }} {{ form.username() }}
+                {{ form.email.label }} {{ form.email() }}
+                {{ form.password.label }} {{ form.password() }}
+                {{ form.confirm.label }} {{ form.confirm() }}
+                {{ form.submit(class_="submit-btn") }}
+            </form>
+            <div class="links">
+                <a href="{{ url_for('auth.login') }}">已有帳號？登入</a>
+            </div>
+
+        {% elif form_type == "register2" %}
+            <h2>註冊（步驟二）</h2>
+            <form method="POST">
+                {{ form.hidden_tag() }}
+                {{ form.gender.label }} {{ form.gender() }}
+                {{ form.phone.label }} {{ form.phone() }}
+                {{ form.personal_desc.label }} {{ form.personal_desc() }}
+                {{ form.delivery.label }} {{ form.delivery() }}
+
+                <label>選擇頭像</label>
+                <div class="head-selection">
+                    {% for value, label in form.head.choices %}
+                    <label>
+                        <input type="radio" name="{{ form.head.name }}" value="{{ value }}"
+                            {% if form.head.data == value %}checked{% endif %}>
+                        <img src="{{ url_for('static', filename=label) }}">
+                    </label>
+                    {% endfor %}
+                </div>
+
+                {{ form.submit(class_="submit-btn") }}
+            </form>
+        {% elif form_type == "forgot_password" %}
+            <h2>忘記密碼</h2>
+            <form method="POST">
+                {{ form.hidden_tag() }}
+                {{ form.email.label }} {{ form.email() }}
+                {{ form.submit(class_="submit-btn") }}
+            </form>
+            <div class="links">
+                <a href="{{ url_for('auth.login') }}">返回登入</a>
+            </div>
+
+
+        {% elif form_type == "reset_password" %}
+            <h2>重設密碼</h2>
+            <form method="POST">
+                {{ form.hidden_tag() }}
+                {{ form.password.label }} {{ form.password() }}
+                {{ form.confirm.label }} {{ form.confirm() }}
+                {{ form.submit(class_="submit-btn") }}
+            </form>
+            <div class="links">
+                <a href="{{ url_for('auth.login') }}">返回登入</a>
+            </div>
+
+
+        {% else %}
+            <h2>歡迎來到首頁</h2>
+            {% if current_user.is_authenticated %}
+                <p>Hi, {{ current_user.username }}！</p>
+                <div class="links">
+                    <a href="{{ url_for('auth.logout') }}">登出</a>
+                </div>
+            {% else %}
+                <div class="links">
+                    <a href="{{ url_for('auth.login') }}">登入</a> |
+                    <a href="{{ url_for('auth.register1') }}">註冊</a>
+                </div>
+            {% endif %}
+        {% endif %}
+    </div>
+</body>
+</html>

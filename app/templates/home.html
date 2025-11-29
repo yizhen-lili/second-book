@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>書籍首頁</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #f8f9fa;
+      font-family: "Microsoft JhengHei", sans-serif;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background-color: #fff;
+      height: 100vh;
+      padding: 20px;
+      border-radius: 0 20px 20px 0;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+      position: fixed;
+      top: 0;
+      left: 0;
+      overflow-y: auto;
+    }
+
+    .sidebar img {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-bottom: 10px;
+    }
+
+    .sidebar .nav-link {
+      color: #333;
+      margin-bottom: 5px;
+      border-radius: 8px;
+      transition: 0.2s;
+    }
+    .sidebar .nav-link:hover {
+      background-color: #f0f0f0;
+    }
+
+    /* Main content */
+    .main-content {
+      margin-left: 220px;
+      padding: 20px;
+    }
+
+    /* 搜尋欄 */
+    .search-bar {
+      margin-bottom: 30px;
+    }
+
+    /* 書籍卡片 */
+    .book-card {
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+      transition: transform 0.3s, box-shadow 0.3s;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .book-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    .book-card img {
+      height: 180px;
+      object-fit: cover;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .card-body h6 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .card-body p,
+    .card-body .badge {
+      font-size: 12px;
+      margin-bottom: 3px;
+    }
+
+    .btn-fav, .btn-detail {
+      font-size: 12px;
+      padding: 4px 0;
+    }
+
+    /* 響應式調整 */
+    @media (max-width: 992px) {
+      .main-content {
+        margin-left: 0;
+        padding: 10px;
+      }
+      .sidebar {
+        position: relative;
+        height: auto;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar d-none d-lg-block">
+  <div class="text-center mb-4">
+    {% if current_user.is_authenticated %}
+      {% if head %}
+        <img src="{{ url_for('static', filename=head) }}" alt="頭像">
+      {% else %}
+        <img src="{{ url_for('static', filename='images/default_profile.jpg') }}" alt="頭像">
+      {% endif %}
+      <h5>{{ current_user.username }}</h5>
+    {% else %}
+      <p>未登入</p>
+    {% endif %}
+  </div>
+  <ul class="nav flex-column">
+    <li class="nav-item">
+      <a class="nav-link" href="{{ url_for('home.personal') }}">個人介面</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" href="{{ url_for('home.member_info') }}">會員資料</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" href="{{ url_for('auth.logout') }}">登出</a>
+    </li>
+  </ul>
+</div>
+
+<!-- Main content -->
+<div class="main-content">
+<form method="GET" action="{{ url_for('home.index') }}">
+  <!-- 搜尋書名 -->
+  <div class="mb-3">
+    <input type="text" name="keyword" class="form-control" placeholder="搜尋書名"
+           value="{{ request.args.get('keyword', '') }}">
+  </div>
+
+  <!-- 類別清單 -->
+  <div class="mb-3">
+    <label class="form-label">選擇類別</label>
+    <div class="d-flex flex-wrap gap-2">
+      {% for category in categories %}
+        <button type="button" class="btn btn-outline-primary btn-category" data-category-id="{{ category.id }}">
+          {{ category.name }}
+        </button>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- 標籤清單（點選類別才顯示） -->
+  <div id="tags-container">
+    {% for category in categories %}
+      <div class="tag-group mb-3" id="tags-{{ category.id }}" style="display:none; border:1px solid #ddd; padding:10px; border-radius:8px;">
+        <label class="form-label"><strong>{{ category.name }} 標籤</strong></label>
+        <div class="form-check">
+          <input type="checkbox" class="form-check-input select-all" data-category-id="{{ category.id }}" id="select-all-{{ category.id }}">
+          <label class="form-check-label" for="select-all-{{ category.id }}">全選 {{ category.name }}</label>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          {% for tag in category.tags %}
+            <div class="form-check">
+              <input class="form-check-input tag-checkbox" type="checkbox" name="tag" value="{{ tag.id }}" id="tag-{{ tag.id }}"
+                {% if tag.id|string in request.args.getlist('tag') %}checked{% endif %}>
+              <label class="form-check-label" for="tag-{{ tag.id }}">{{ tag.tag }}</label>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <button type="submit" class="btn btn-primary">搜尋</button>
+</form>
+
+  <!-- 書籍列表 -->
+  <div class="row g-3">
+    {% if books %}
+      {% for book in books %}
+        <div class="col-sm-6 col-md-4 col-lg-3">
+          <div class="card book-card h-100">
+            <img src="{{ url_for('static', filename=book.picture) }}" class="card-img-top" alt="{{ book.name }}">
+            <div class="card-body d-flex flex-column p-3">
+              <h6 class="card-title text-truncate" title="{{ book.name }}">{{ book.name }}</h6>
+              
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <p class="text-primary fw-bold mb-0">{{ book.price }} 元</p>
+                <span class="badge bg-info text-dark">{{ book.statue.statue }}</span>
+              </div>
+
+              <div class="mb-2">
+                {% for tag in book.tags %}
+                  <span class="badge bg-secondary">{{ tag.tag }}</span>
+                {% endfor %}
+              </div>
+
+              <div class="mt-auto d-flex gap-2">
+                <form action="{{ url_for('personal.favorite', book_id=book.id) }}" method="POST" class="flex-fill">
+                  <button type="submit" class="btn btn-outline-danger btn-fav w-100">❤️ 收藏</button>
+                </form>
+                <a href="{{ url_for('home.detail', book_id=book.id) }}" class="btn btn-outline-primary btn-detail flex-fill">詳細資料</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="col-12">
+        <p class="text-muted text-center">沒有符合條件的書籍</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+// 類別按鈕點擊顯示對應標籤
+document.querySelectorAll('.btn-category').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const categoryId = this.dataset.categoryId;
+    // 隱藏其他
+    document.querySelectorAll('.tag-group').forEach(group => group.style.display='none');
+    // 顯示對應
+    document.getElementById('tags-' + categoryId).style.display = 'block';
+  });
+});
+
+// 全選功能
+document.querySelectorAll('.select-all').forEach(btn => {
+  btn.addEventListener('change', function() {
+    const categoryId = this.dataset.categoryId;
+    const checkboxes = document.querySelectorAll('#tags-' + categoryId + ' .tag-checkbox');
+    checkboxes.forEach(cb => cb.checked = this.checked);
+  });
+});
+</script>
+</body>
+</html>
